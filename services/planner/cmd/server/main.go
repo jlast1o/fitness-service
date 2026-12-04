@@ -3,6 +3,7 @@ package main
 import (
 	"context"
 	"fmt"
+	"strings"
 
 	"github.com/golang-migrate/migrate/v4"
 	_ "github.com/golang-migrate/migrate/v4/database/postgres"
@@ -29,6 +30,11 @@ func main() {
 		logger.Log.Fatal().
 			Err(err).
 			Msg("Failed to load config")
+	}
+
+	if strings.TrimSpace(cfg.InternalToken) == "" {
+		logger.Log.Fatal().
+			Msg("INTERNAL_TOKEN must not be empty")
 	}
 
 	// Корневой контекст.
@@ -102,11 +108,17 @@ func main() {
 		fmt.Sprintf(":%s", cfg.HTTPPort),
 		plannerHandler,
 		cfg.JWTSecret,
+		cfg.InternalToken,
 		cfg.ReadinessTimeout,
 		func(ctx context.Context) error {
 			return pool.Ping(ctx)
 		},
 	)
+	if err != nil {
+		logger.Log.Fatal().
+			Err(err).
+			Msg("Failed to start HTTP server")
+	}
 	if err != nil {
 		logger.Log.Fatal().
 			Err(err).

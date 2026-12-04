@@ -38,6 +38,8 @@ type Config struct {
 	OutboxCleanupBatchSize int           `envconfig:"OUTBOX_CLEANUP_BATCH_SIZE" default:"500"`
 
 	OTLPEndpoint string `envconfig:"TRACING_OTLP_ENDPOINT" default:"localhost:4317"`
+
+	InternalToken string `envconfig:"INTERNAL_TOKEN"`
 }
 
 func Load() (*Config, error) {

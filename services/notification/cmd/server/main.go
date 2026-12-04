@@ -3,6 +3,7 @@ package main
 import (
 	"context"
 	"os"
+	"strings"
 	"time"
 
 	"github.com/kelseyhightower/envconfig"
@@ -47,8 +48,10 @@ func main() {
 		plannerBaseURL = "http://localhost:8083"
 	}
 	internalToken := os.Getenv("INTERNAL_TOKEN")
-	if internalToken == "" {
-		internalToken = "dev-secret-token" // для разработки
+
+	if strings.TrimSpace(internalToken) == "" {
+		logger.Log.Fatal().
+			Msg("INTERNAL_TOKEN must not be empty")
 	}
 	pollInterval := time.Hour // можно вынести в env, но для простоты фиксируем
 
